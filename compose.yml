@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      # Engångsvärden för en tillfällig testdatabas som inte exponeras utanför compose-nätet.
+      # Inte hemligheter, men byts mot GitHub Secrets om databasen blir riktig.
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: test-only
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    environment:
+      DB_HOST: db
+      DB_USER: app
+      DB_PASSWORD: test-only
+      DB_NAME: app
+      DEPLOY_ENV: ${DEPLOY_ENV:-test}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
