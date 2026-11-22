@@ -1,0 +1,18 @@
+# Privata projektfiler (kontext och minne, ska inte till GitHub)
+CLAUDE.md
+.claude/
+docs/SESSION_LOG.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Hemligheter (aldrig i repot)
+.env
+*.pem
+*.key
