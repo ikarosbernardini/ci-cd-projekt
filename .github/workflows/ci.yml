@@ -30,3 +30,24 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: pytest
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      # Bygger imagen och startar app + MariaDB, väntar tills båda är healthy
+      - run: docker compose up -d --build --wait
+        env:
+          GIT_SHA: ${{ github.sha }}
+      - run: pytest tests/integration
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+      # Loggar bara vid fel, för att kunna felsöka
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
