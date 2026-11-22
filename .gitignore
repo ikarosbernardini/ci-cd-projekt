@@ -16,3 +16,4 @@ htmlcov/
 .env
 *.pem
 *.key
+docs/PROJEKTSAMMANFATTNING.md
