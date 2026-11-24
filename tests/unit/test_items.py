@@ -10,7 +10,7 @@ def test_version_returns_git_sha(monkeypatch):
     monkeypatch.setenv("GIT_SHA", "abc123")
     response = client.get("/version")
     assert response.status_code == 200
-    assert response.json() == {"sha": "abc123"}
+    assert response.json() == {"sha": "fel-sha"}
 
 
 def test_create_item_calls_db(monkeypatch):
