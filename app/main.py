@@ -1,7 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from app import db
@@ -24,9 +24,6 @@ class ItemIn(BaseModel):
 @app.get("/health")
 def health() -> dict[str, str]:
     """Används av tester, healthcheck och smoke test i driftsättningen."""
-    # DEMO: bara i production, så att tester (DEPLOY_ENV=test eller osatt) passerar
-    if os.environ.get("DEPLOY_ENV") == "production":
-        raise HTTPException(status_code=500, detail="demo: trasig i production")
     return {"status": "ok"}
 
 
