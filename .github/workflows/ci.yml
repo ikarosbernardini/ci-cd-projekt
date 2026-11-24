@@ -69,3 +69,19 @@ jobs:
       # Taggas med commit-SHA, aldrig latest
       - run: docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE:${{ github.sha }}" .
       - run: docker push "$IMAGE:${{ github.sha }}"
+
+  # Fas 5: kör den publicerade imagen som i drift, smoke test, rollback till stable vid fel
+  deploy:
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # behövs för att flytta taggen stable
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: ./scripts/deploy.sh
